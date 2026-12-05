@@ -151,11 +151,13 @@ On Fedora, openSUSE and their derivatives you can instead download `ytm-rs-<vers
 
 On other x86-64 distributions with glibc 2.35 or newer (Ubuntu 22.04's) you can also download `ytm-rs-<version>-linux-x86_64.AppImage`, make it executable (`chmod +x`) and run it. It uses your system's libraries, so it needs GTK 3, WebKitGTK 4.1, GStreamer's good plugins (`gst-plugins-good` on Arch; without them sign-in freezes at Google's captcha) and the other libraries the installer would put in, and FUSE to start. It updates itself like the installed app: a new version downloads in the background and takes the AppImage file's place when the app closes, or at once with Restart to update. Where it can't replace the file (one that isn't yours, or in a folder you can't write to), it only says a new version is out and links to the new AppImage.
 
-On [Nix](https://nixos.org/) you can run the prebuilt release binary directly through the flake, which pulls the binary and the libraries it loads (GTK 3, WebKitGTK 4.1 and the rest) into the Nix store:
+On [Nix](https://nixos.org/) you can run it through the flake. On x86-64 Linux this fetches the prebuilt release binary and the libraries it loads (GTK 3, WebKitGTK 4.1 and the rest) into the Nix store; on aarch64 Linux, for which no release binary is published, it builds the app from source instead.
 
 ```sh
 nix run github:grapedjuice/ytm-rs -- ytm-rs
 ```
+
+On x86-64 you can also build from source: `nix run github:grapedjuice/ytm-rs#ytm-rs-source`.
 
 Sign-ins are kept in your keyring (GNOME Keyring or KWallet). To uninstall, run `~/.local/lib/ytm-rs/install.sh --uninstall`.
 

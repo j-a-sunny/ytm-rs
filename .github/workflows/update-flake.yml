@@ -4,10 +4,23 @@ name: Update flake
 # the release version and the tarball's sha256. When a new stable release is
 # published, bump those to the newest release and open a pull request, so the flake
 # tracks the releases without a human touching it. Prerelease nightlies don't.
+#
+# release.yml publishes stable releases with the workflow's own token (gh release
+# edit --draft=false), and events caused by GITHUB_TOKEN never start other
+# workflows — so release: published reaches us only when a release is published
+# by hand. The scheduled run is the catch-up path: it checks the latest stable
+# release and skips when the flake already pins it. A pull request opened from a
+# scheduled or bot run is not itself a mergeable event, so CI won't run on it;
+# the check step above is informational only.
 on:
-  # A published release (the event that carries the new assets).
+  # A published release, when one is published by hand rather than by the
+  # release workflow's own token.
   release:
     types: [published]
+  # The catch-up path, since token-caused release events don't reach us.
+  schedule:
+    # Off the hour: GitHub delays or drops scheduled runs near it.
+    - cron: "17 6 * * *"
   # Or, on a lull, to catch up to whatever the latest stable release is.
   workflow_dispatch:
 
@@ -45,6 +58,9 @@ jobs:
           fi
 
           version="${tag#v}"
+          # The version goes into a sed substitution below: keep it to the
+          # release's plain <major>.<minor>[.patch] form.
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]] || { echo "Tag ${tag} is not a plain release tag; not updating the flake."; exit 0; }
           asset="ytm-rs-${version}-linux-x86_64.tar.gz"
           url="https://github.com/$REPO/releases/download/v${version}/${asset}"
 

@@ -10,32 +10,53 @@
       # arches. The packaged app wraps the prebuilt release binary, which the
       # Release workflow publishes for x86_64 Linux only (a single
       # ytm-rs-<version>-linux-x86_64 tarball), so it's offered on x86_64 only.
+      # aarch64 has no release tarball, so its default builds from source
+      # instead; on x86_64 the source build is also available as ytm-rs-source.
       devSystems = [ "x86_64-linux" "aarch64-linux" ];
-      releaseSystems = [ "x86_64-linux" ];
 
       # The prebuilt Linux binary the flake wraps. .github/workflows/update-flake.yml
       # bumps these to the newest release automatically.
-      version = "0.4.0";
-      tarballSha256 = "2bd7fbee6d5267715f1e169b54d3a0b62712761d6c12cfa2e6b66cd1fa427fab";
+      version = "0.4.1";
+      tarballSha256 = "5ea855317c7f54b128fc435ee312cf9135dec3516ac17113ca545620d0924a31";
 
       forSystems = systems: fn: nixpkgs.lib.genAttrs systems (system: fn system);
       pkgs = system: nixpkgs.legacyPackages.${system};
-    in
-    {
-      packages = forSystems releaseSystems (system: {
-        # The prebuilt release binary, wrapped with its GTK/WebKit runtime.
-        ytm-rs = (pkgs system).callPackage ./linux/release.nix {
-          version = version;
+
+      sourcePackage = system: (pkgs system).callPackage ./linux/package.nix { };
+      releasePackage =
+        system:
+        (pkgs system).callPackage ./linux/release.nix {
+          inherit version;
           sha256 = tarballSha256;
         };
-        default = self.packages.${system}.ytm-rs;
-      });
-      apps = forSystems releaseSystems (system: {
-        default = {
-          type = "app";
-          program = "${self.packages.${system}.default}/bin/ytm-rs";
+    in
+    {
+      packages =
+        {
+          # The prebuilt release binary, wrapped with its GTK/WebKit runtime.
+          x86_64-linux = {
+            ytm-rs = releasePackage "x86_64-linux";
+            # The source build, for anyone who wants to compile it themselves.
+            ytm-rs-source = sourcePackage "x86_64-linux";
+            default = self.packages.x86_64-linux.ytm-rs;
+          };
+          # No release tarball for aarch64 Linux: build from source.
+          aarch64-linux = {
+            ytm-rs = sourcePackage "aarch64-linux";
+            default = self.packages.aarch64-linux.ytm-rs;
+          };
         };
-      });
+      apps =
+        {
+          "x86_64-linux".default = {
+            type = "app";
+            program = "${self.packages.x86_64-linux.ytm-rs}/bin/ytm-rs";
+          };
+          "aarch64-linux".default = {
+            type = "app";
+            program = "${self.packages.aarch64-linux.ytm-rs}/bin/ytm-rs";
+          };
+        };
       devShells = forSystems devSystems (system: {
         default = (pkgs system).mkShell {
           packages = with (pkgs system); [
