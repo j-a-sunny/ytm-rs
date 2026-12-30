@@ -198,7 +198,7 @@ To speed up `nix run` and `nix build`, you can use Cachix binary caching. First,
 
 ```sh
 nix profile add cachix
-nix cache add j-a-sunny-ytm-rs https://j-a-sunny-ytm-rs.cachix.org/downloads
+nix cache add j-a-sunny-ytm-rs https://j-a-sunny-ytm-rs.cachix.org
 ```
 
 The GitHub Actions workflow (`.github/workflows/cachix.yml`) publishes release derivations to Cachix on every new release. The flake then uses the Cachix cache:
@@ -207,7 +207,7 @@ The GitHub Actions workflow (`.github/workflows/cachix.yml`) publishes release d
 # In linux/package.nix, the derivation now has a Cachix output named "out".
 # After a release, users can add the cache:
 #   nix profile add cachix
-#   nix cache add j-a-sunny-ytm-rs https://j-a-sunny-ytm-rs.cachix.org/downloads
+#   nix cache add j-a-sunny-ytm-rs https://j-a-sunny-ytm-rs.cachix.org
 ```
 
 This avoids rebuilding from source every time.

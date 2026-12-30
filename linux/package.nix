@@ -115,7 +115,7 @@ checkFlags = [
     # built derivation to the Cachix cache on every new release.
     # Users can then add the cache with:
     #   nix profile add cachix
-    #   nix cache add j-a-sunny-ytm-rs https://j-a-sunny-ytm-rs.cachix.org/downloads
+    #   nix cache add j-a-sunny-ytm-rs https://j-a-sunny-ytm-rs.cachix.org
     cachix = {
       name = "j-a-sunny-ytm-rs";
       # The output label that Cachix will publish.
