@@ -2,6 +2,7 @@ name: Cachix Publish
 
 # Publishes ytm-rs/Aeri Nix derivations to Cachix binary cache on every new release.
 # Requires a Cachix signing key added as a GitHub secret: CACHIX_SIGNING_KEY
+# Magic Nix Cache saves 30-50%+ CI time by caching store paths via GitHub Actions cache
 on:
   push:
     tags:
@@ -15,6 +16,12 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Set up Magic Nix Cache
+        uses: DeterminateSystems/magic-nix-cache-action@main
 
       - name: Set up Cachix
         uses: cachix/cachix-action@v18.0.0
