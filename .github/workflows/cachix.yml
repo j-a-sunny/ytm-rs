@@ -20,8 +20,7 @@ jobs:
         uses: cachix/cachix-action@v18.0.0
         with:
           name: j-a-sunny-ytm-rs
-          signing-key: ${{ secrets.CACHIX_SIGNING_KEY }}
-          publish-labels: true
+          signingKey: ${{ secrets.CACHIX_SIGNING_KEY }}
 
       - name: Build and publish ytm-rs for x86_64 Linux
         if: runner.os == 'Linux'
