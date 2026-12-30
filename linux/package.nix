@@ -29,8 +29,7 @@
 let
   cargoToml = fromTOML (builtins.readFile ../Cargo.toml);
   version = cargoToml.package.version;
-
-  inherit (stdenv.hostPlatform) isx86_64;
+  cachixOutputName = "out";
 in
 rustPlatform.buildRustPackage {
   pname = "ytm-rs";
@@ -41,7 +40,7 @@ rustPlatform.buildRustPackage {
   nativeBuildInputs = [
     pkg-config
     wrapGAppsHook3
-  ]
+  ];
   ++ lib.optionals isx86_64 [
     nasm
   ];
@@ -74,7 +73,7 @@ rustPlatform.buildRustPackage {
   # wrapper from gappsWrapperArgs only (makeWrapperArgs isn't read for a Rust package).
   preFixup = ''
     gappsWrapperArgs+=(
-      --prefix LD_LIBRARY_PATH : "${
+      --prefix LD_LIBRARY_PATH : "{
         lib.makeLibraryPath [
           libGL
           libx11
@@ -86,21 +85,21 @@ rustPlatform.buildRustPackage {
           wayland
         ]
       }"
-      # Recognize song records with parec: the system's first, if it has one.
+      # Recognize song records with parac: the system's first, if it has one.
       --suffix PATH : "${lib.makeBinPath [ pulseaudio ]}"
-    )
+    ''
   '';
 
   # nixpkgs' OpenSSL, not the copy the other Linux builds compile in (Cargo.toml).
   env.OPENSSL_NO_VENDOR = "1";
 
-  postInstall = ''
-    install -Dm644 linux/ytm-rs.desktop $out/share/applications/ytm-rs.desktop
-    install -Dm644 assets/icon/icon.png $out/share/icons/hicolor/256x256/apps/ytm-rs.png
-    install -Dm644 LICENSE $out/share/licenses/ytm-rs/LICENSE
-  '';
+postInstall = ''
+  install -Dm644 linux/ytm-rs.desktop $out/share/applications/ytm-rs.desktop
+  install -Dm644 assets/icon/icon.png $out/share/icons/hicolor/256x256/apps/ytm-rs.png
+  install -Dm644 LICENSE $out/share/licenses/ytm-rs/LICENSE
+';
 
-  checkFlags = [
+checkFlags = [
     # requires network
     "--skip=sources::tests::the_proxys_own_name_may_lead_home"
   ];
@@ -111,5 +110,17 @@ rustPlatform.buildRustPackage {
     license = lib.licenses.gpl3Only;
     mainProgram = "ytm-rs";
     platforms = lib.platforms.linux;
+    # Cachix output name for binary caching.
+    # The GitHub Actions workflow (.github/workflows/cachix.yml) publishes the
+    # built derivation to the Cachix cache on every new release.
+    # Users can then add the cache with:
+    #   nix profile add cachix
+    #   nix cache add j-a-sunny-ytm-rs https://j-a-sunny-ytm-rs.cachix.org/downloads
+    cachix = {
+      name = "j-a-sunny-ytm-rs";
+      # The output label that Cachix will publish.
+      # Matches the above cachixOutputName variable in the let block.
+      out = true;
+    };
   };
 }

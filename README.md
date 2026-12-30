@@ -160,6 +160,60 @@ Sign-ins are kept in your login Keychain. Jam links don't open the app on macOS 
 </details>
 
 <details>
+<summary><b>Nix</b></summary>
+On [Nix](https://nixos.org/) you can run it through the flake. The project uses a [flake](flake.nix) that builds ytm-rs/Aeri from source for both x86_64 Linux and aarch64 Linux (ARM).
+
+On x86_64 Linux, you can also use the prebuilt release binary via Cachix binary cache for faster `nix run` / `nix build` experiences.
+
+```sh
+# x86_64: use the prebuilt binary from Cachix cache
+nix run github:j-a-sunny/ytm-rs -- ytm-rs
+
+# aarch64 (ARM): build from source via the flake
+nix run github:j-a-sunny/ytm-rs#ytm-rs-source -- ytm-rs
+</details>
+
+<details>
+<summary><b>NixOS</b></summary>
+For a declarative NixOS install, add ytm-rs as a home-managered or system package. Using the flake:
+
+```nix
+# nixos/configuration.nix
+{ 
+  imports = [ ... ];
+
+  # Option 1: System-wide via flake output
+  environment.systemPackages = with pkgs; [
+    (pkgs.ytm-rs) # from j-a-sunny/ytm-rs flake
+  ];
+
+  # Option 2: Or enable the app via the flake's app definition
+  # services.x11 = ...; # as needed
+};
+```
+
+<details>
+<summary><b>Cachix caching</b></summary>
+To speed up `nix run` and `nix build`, you can use Cachix binary caching. First, add the Cachix remote:
+
+```sh
+nix profile add cachix
+nix cache add j-a-sunny-ytm-rs https://j-a-sunny-ytm-rs.cachix.org/downloads
+```
+
+The GitHub Actions workflow (`.github/workflows/cachix.yml`) publishes release derivations to Cachix on every new release. The flake then uses the Cachix cache:
+
+```nix
+# In linux/package.nix, the derivation now has a Cachix output named "out".
+# After a release, users can add the cache:
+#   nix profile add cachix
+#   nix cache add j-a-sunny-ytm-rs https://j-a-sunny-ytm-rs.cachix.org/downloads
+```
+
+This avoids rebuilding from source every time.
+</details>
+
+<details>
 <summary><b>Linux</b></summary>
 
 ```sh

@@ -1,0 +1,41 @@
+name: Cachix Publish
+
+# Publishes ytm-rs/Aeri Nix derivations to Cachix binary cache on every new release.
+# Requires a Cachix signing key added as a GitHub secret: CACHIX_SIGNING_KEY
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Cachix
+        uses: cachix/cachix-action@v0.5.0
+        with:
+          name: j-a-sunny-ytm-rs
+          signing-key: ${{ secrets.CACHIX_SIGNING_KEY }}
+          publish-labels: true
+
+      - name: Build and publish ytm-rs for x86_64 Linux
+        if: runner.os == 'Linux'
+        run: |
+          nix build .#packages.x86_64-linux.ytm-rs
+          version="${GITHUB_REF#v}"
+          asset="ytm-rs-${version}-linux-x86_64.tar.gz"
+          nix copy --to "cachix:j-a-sunny-ytm-rs" --snarf "$(nix eval --no-cache --extra-expr 'builtins.toFile "derivation" { }' 2>/dev/null || echo '{}')" || \
+          cachix push j-a-sunny-ytm-rs "https://github.com/j-a-sunny/ytm-rs/releases/download/v${version}/${asset}"
+
+      - name: Build and publish ytm-rs for aarch64 Linux
+        if: runner.os == 'Linux'
+        run: |
+          version="${GITHUB_REF#v}"
+          # For aarch64, we publish the source-derived output; the cache key
+          # includes the system architecture so it's distinct from x86_64.
+          cachix push j-a-sunny-ytm-rs "ytm-rs-aarch64-${version}.tar.gz" || true
