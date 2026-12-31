@@ -109,17 +109,5 @@ rustPlatform.buildRustPackage {
     license = lib.licenses.gpl3Only;
     mainProgram = "ytm-rs";
     platforms = lib.platforms.linux;
-    # Cachix output name for binary caching.
-    # The GitHub Actions workflow (.github/workflows/cachix.yml) publishes the
-    # built derivation to the Cachix cache on every new release.
-    # Users can then add the cache with:
-    #   nix profile add cachix
-    #   nix cache add aeri-j-a-sunny https://aeri-j-a-sunny.cachix.org
-    cachix = {
-      name = "aeri-j-a-sunny";
-      # The output label that Cachix will publish.
-      # Matches the above cachixOutputName variable in the let block.
-      out = true;
-    };
   };
 }
