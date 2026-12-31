@@ -1,7 +1,10 @@
 name: Cachix Publish
 
+vars:
+  cachix-name: aeri-j-a-sunny
+
 # Builds ytm-rs with Nix on each release tag (or by hand) and pushes it to Cachix.
-# Needs the cache aeri-j-a-sunny on app.cachix.org, and a write token for it
+# Needs the cache ${{ vars.cachix-name }} on app.cachix.org, and a write token for it
 # in the repository secret CACHIX_AUTH_TOKEN.
 on:
   push:
@@ -34,7 +37,7 @@ jobs:
       - name: Set up Cachix
         uses: cachix/cachix-action@v18.0.0
         with:
-          name: aeri-j-a-sunny
+          name: ${{ vars.cachix-name }}
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Build ytm-rs
