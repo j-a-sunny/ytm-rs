@@ -169,31 +169,33 @@ The [flake](flake.nix) builds Aeri from source on x86_64 and aarch64 Linux. It h
 - `aeri-edge`: the commit the flake is at (`main`, or the branch or tag you point it at).
 
 ```sh
-nix profile add github:j-a-sunny/ytm-rs                 # newest stable release
-nix profile add github:j-a-sunny/ytm-rs#aeri-nightly    # newest nightly
-nix profile add github:j-a-sunny/ytm-rs#aeri-edge       # latest commit
+nix profile add github:grapedjuice/aeri                 # newest stable release
+nix profile add github:grapedjuice/aeri#aeri-nightly    # newest nightly
+nix profile add github:grapedjuice/aeri#aeri-edge       # latest commit
 ```
+
+To update, run `nix profile upgrade --all`. This fetches the newest flake, so `aeri` and `aeri-nightly` move to the pins in `flake.nix`, and `aeri-edge` moves to the newest commit on the branch or tag you pointed at. For a flake input, `nix flake update aeri` takes the new pins in the same way.
 
 For a declarative NixOS or home-manager install, add the flake as an input and use one of the packages:
 
 ```nix
 {
-  inputs.aeri.url = "github:j-a-sunny/ytm-rs";
+  inputs.aeri.url = "github:grapedjuice/aeri";
 
   # then use aeri.packages.${pkgs.stdenv.hostPlatform.system}.aeri,
   # .aeri-nightly or .aeri-edge, for example in environment.systemPackages
 }
 ```
 
-**Cachix cache.** On x86_64 and aarch64 Linux, the stable `aeri` package is built and pushed to Cachix by `.github/workflows/cachix.yml`. Nightly and edge builds are not cached. To download `aeri` without building it, add the cache to `configuration.nix`:
+**Cachix cache.** On x86_64 and aarch64 Linux, the stable `aeri` package is built and pushed to Cachix by `.github/workflows/cachix.yml`. Nightly and edge builds are not cached. To download `aeri` without building it, add the cache to `configuration.nix` and replace `<cache-name>` and `<public-key>` with the values from the cache:
 
 ```nix
 nix.settings = {
   substituters = [
-    "https://aeri-j-a-sunny.cachix.org"
+    "https://<cache-name>.cachix.org"
   ];
   trusted-public-keys = [
-    "aeri-j-a-sunny.cachix.org-1:vMMeIlklqhMWBBNzDqLd+O9o7HBXv1fuLIO3LR6sZOs="
+    "<cache-name>.cachix.org-1:<public-key>"
   ];
 };
 ```
