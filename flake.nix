@@ -18,7 +18,7 @@
       # to the commit of each new release and nightly; `nix flake update` (or
       # the new rev in flake.lock) picks the change up.
       release = { version = "0.5.2"; rev = "901be1c9255eb50cbd8824f1db985b266eb9d657"; };
-      nightly = { version = "0.5.3-nightly.20261231"; rev = "a39cd0c316e253576c56c6291ed7b90af49bad0f"; };
+      nightly = { version = "0.5.2-nightly.20270101"; rev = "901be1c9255eb50cbd8824f1db985b266eb9d657"; };
 
       # Fetched by rev, so no hash to keep: the commit pins the tree.
       sourceOf = channel: builtins.fetchGit {
