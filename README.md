@@ -161,45 +161,43 @@ Sign-ins are kept in your login Keychain. Jam links don't open the app on macOS 
 
 <details>
 <summary><b>Nix</b></summary>
-On [Nix](https://nixos.org/) you can run it through the [flake](flake.nix), which builds Aeri from source for x86_64 Linux and aarch64 Linux (ARM). It has three packages:
+
+The [flake](flake.nix) builds Aeri from source on x86_64 and aarch64 Linux. It has three packages:
 
 - `aeri`: the newest stable release. This is the default.
 - `aeri-nightly`: the newest nightly release.
 - `aeri-edge`: the commit the flake is at (`main`, or the branch or tag you point it at).
 
 ```sh
-nix run github:j-a-sunny/ytm-rs                    # aeri: newest stable release
-nix run github:j-a-sunny/ytm-rs#aeri-nightly       # newest nightly
-nix run github:j-a-sunny/ytm-rs#aeri-edge          # latest commit
+nix profile add github:j-a-sunny/ytm-rs                 # newest stable release
+nix profile add github:j-a-sunny/ytm-rs#aeri-nightly    # newest nightly
+nix profile add github:j-a-sunny/ytm-rs#aeri-edge       # latest commit
 ```
 
-`aeri` and `aeri-nightly` follow the newest release and nightly that the flake pins in [flake.nix](flake.nix). The release workflow updates those pins when a release or nightly is published, so `nix flake update` moves you to it.
-</details>
-
-<details>
-<summary><b>NixOS</b></summary>
-For a declarative NixOS install, add one of the packages to your system or home-manager configuration:
+For a declarative NixOS or home-manager install, add the flake as an input and use one of the packages:
 
 ```nix
-# flake.nix
 {
   inputs.aeri.url = "github:j-a-sunny/ytm-rs";
 
-  # then use aeri.packages.${system}.aeri, .aeri-nightly or .aeri-edge,
-  # for example in environment.systemPackages:
+  # then use aeri.packages.${pkgs.stdenv.hostPlatform.system}.aeri,
+  # .aeri-nightly or .aeri-edge, for example in environment.systemPackages
 }
 ```
 
-</details>
+**Cachix cache.** On x86_64 and aarch64 Linux, the stable `aeri` package is built and pushed to Cachix by `.github/workflows/cachix.yml`. Nightly and edge builds are not cached. To download `aeri` without building it, add the cache to `configuration.nix`:
 
-<details>
-<summary><b>Cachix caching</b></summary>
-On x86_64 and aarch64 Linux, the stable `aeri` package is built and cached on Cachix by `.github/workflows/cachix.yml`. Nightly and edge builds are not cached. Add the cache to download `aeri` without building it:
-
-```sh
-nix profile add cachix
-nix cache add aeri-j-a-sunny https://aeri-j-a-sunny.cachix.org
+```nix
+nix.settings = {
+  substituters = [
+    "https://aeri-j-a-sunny.cachix.org"
+  ];
+  trusted-public-keys = [
+    "aeri-j-a-sunny.cachix.org-1:vMMeIlklqhMWBBNzDqLd+O9o7HBXv1fuLIO3LR6sZOs="
+  ];
+};
 ```
+
 </details>
 
 <details>
