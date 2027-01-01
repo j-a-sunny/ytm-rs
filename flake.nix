@@ -17,7 +17,7 @@
       # The newest stable release and nightly. The release workflow sets these
       # to the commit of each new release and nightly; `nix flake update` (or
       # the new rev in flake.lock) picks the change up.
-      release = { version = "0.5.2"; rev = "fefcf5bfb673fc21d9ac8fe77799a9d099ecaa76"; };
+      release = { version = "0.5.2"; rev = "901be1c9255eb50cbd8824f1db985b266eb9d657"; };
       nightly = { version = "0.5.3-nightly.20261231"; rev = "a39cd0c316e253576c56c6291ed7b90af49bad0f"; };
 
       # Fetched by rev, so no hash to keep: the commit pins the tree.
