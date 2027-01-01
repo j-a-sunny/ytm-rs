@@ -161,56 +161,45 @@ Sign-ins are kept in your login Keychain. Jam links don't open the app on macOS 
 
 <details>
 <summary><b>Nix</b></summary>
-On [Nix](https://nixos.org/) you can run it through the flake. The project uses a [flake](flake.nix) that builds ytm-rs/Aeri from source for both x86_64 Linux and aarch64 Linux (ARM).
+On [Nix](https://nixos.org/) you can run it through the [flake](flake.nix), which builds Aeri from source for x86_64 Linux and aarch64 Linux (ARM). It has three packages:
 
-On x86_64 Linux, you can also use the prebuilt release binary via Cachix binary cache for faster `nix run` / `nix build` experiences.
+- `aeri`: the newest stable release. This is the default.
+- `aeri-nightly`: the newest nightly release.
+- `aeri-edge`: the commit the flake is at (`main`, or the branch or tag you point it at).
 
 ```sh
-# x86_64: use the prebuilt binary from Cachix cache
-nix run github:j-a-sunny/ytm-rs -- ytm-rs
+nix run github:j-a-sunny/ytm-rs                    # aeri: newest stable release
+nix run github:j-a-sunny/ytm-rs#aeri-nightly       # newest nightly
+nix run github:j-a-sunny/ytm-rs#aeri-edge          # latest commit
+```
 
-# aarch64 (ARM): build from source via the flake
-nix run github:j-a-sunny/ytm-rs#ytm-rs-source -- ytm-rs
+`aeri` and `aeri-nightly` follow the newest release and nightly that the flake pins in [flake.nix](flake.nix). The release workflow updates those pins when a release or nightly is published, so `nix flake update` moves you to it.
 </details>
 
 <details>
 <summary><b>NixOS</b></summary>
-For a declarative NixOS install, add ytm-rs as a home-managered or system package. Using the flake:
+For a declarative NixOS install, add one of the packages to your system or home-manager configuration:
 
 ```nix
-# nixos/configuration.nix
-{ 
-  imports = [ ... ];
+# flake.nix
+{
+  inputs.aeri.url = "github:j-a-sunny/ytm-rs";
 
-  # Option 1: System-wide via flake output
-  environment.systemPackages = with pkgs; [
-    (pkgs.ytm-rs) # from j-a-sunny/ytm-rs flake
-  ];
-
-  # Option 2: Or enable the app via the flake's app definition
-  # services.x11 = ...; # as needed
-};
+  # then use aeri.packages.${system}.aeri, .aeri-nightly or .aeri-edge,
+  # for example in environment.systemPackages:
+}
 ```
+
+</details>
 
 <details>
 <summary><b>Cachix caching</b></summary>
-To speed up `nix run` and `nix build`, you can use Cachix binary caching. First, add the Cachix remote:
+On x86_64 and aarch64 Linux, the stable `aeri` package is built and cached on Cachix by `.github/workflows/cachix.yml`. Nightly and edge builds are not cached. Add the cache to download `aeri` without building it:
 
 ```sh
 nix profile add cachix
 nix cache add aeri-j-a-sunny https://aeri-j-a-sunny.cachix.org
 ```
-
-The GitHub Actions workflow (`.github/workflows/cachix.yml`) publishes release derivations to Cachix on every new release. The flake then uses the Cachix cache:
-
-```nix
-# In linux/package.nix, the derivation now has a Cachix output named "out".
-# After a release, users can add the cache:
-#   nix profile add cachix
-#   nix cache add aeri-j-a-sunny https://aeri-j-a-sunny.cachix.org
-```
-
-This avoids rebuilding from source every time.
 </details>
 
 <details>

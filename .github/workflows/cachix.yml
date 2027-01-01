@@ -1,13 +1,18 @@
 name: Cachix Publish
 
-# Builds ytm-rs with Nix on each release tag (or by hand) and pushes it to Cachix.
+# Builds the flake's aeri package (the newest stable release) with Nix and
+# pushes it to Cachix. Run it by hand, or let it start when flake.nix changes
+# on main. The release workflow's `channels` job pushes flake.nix with the
+# default GITHUB_TOKEN, which starts no workflow runs: set a PAT in the
+# CHANNELS_TOKEN secret so the push starts this one. Nightly and edge builds
+# are not cached.
 # Needs, under Settings → Secrets and variables → Actions:
 #   variable CACHIX_CACHE_NAME: the name of a cache on app.cachix.org
 #   secret CACHIX_AUTH_TOKEN: a write token for that cache
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main]
+    paths: ['flake.nix']
   workflow_dispatch:
 
 permissions:
@@ -38,5 +43,5 @@ jobs:
           name: ${{ vars.CACHIX_CACHE_NAME }}
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-      - name: Build ytm-rs
-        run: nix build --print-build-logs .#packages.${{ matrix.system }}.ytm-rs
+      - name: Build aeri
+        run: nix build --print-build-logs .#packages.${{ matrix.system }}.aeri
